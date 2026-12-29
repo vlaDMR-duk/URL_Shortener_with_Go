@@ -1,47 +1,34 @@
 package main
 
-
 import (
 	"fmt"
-	"github.com/gin-gonic/gin" //web framework
-
+	"github.com/vlaDMR-duk/URL---Shortener-with-Go/handler"
+	"github.com/vlaDMR-duk/URL---Shortener-with-Go/store"
+	"github.com/gin-gonic/gin"
 )
 
-
-func main(){
-	//Gin router ı oluşturduk, logger ve recovery hazır geliyor.
-	// eğer sadece router isteseydik gin.New()
+func main() {
 	r := gin.Default()
-
-
-	r.GET("/",func(c *gin.Context) {//Yaşam döngüsü boyunca taşınan bağlan
-		c.JSON(200,gin.H{
-			"message":"Hey Go fffUrl Shortener !",
-		})						//gelen isteği okur,paylaşır kod takip eder ve yanıt yazmayı sağlar bunları tek bir arayüzde yapar
+	r.GET("/", func(c *gin.Context) {
+		c.JSON(200, gin.H{
+			"message": "Welcome to the URL Shortener API",
+		})
 	})
 
-	err := r.Run(":9808")//local de çalıştır
+	r.POST("/create-short-url", func(c *gin.Context) {
+		handler.CreateShortUrl(c)
+	})
 
+	r.GET("/:shortUrl", func(c *gin.Context) {
+		handler.HandleShortUrlRedirect(c)
+	})
 
-	if err != nil{
-		panic(fmt.Sprintf("Failed to start the web server - error %v",err))
+	// Note that store initialization happens here
+	store.InitializeStore()
+
+	err := r.Run(":9808")
+	if err != nil {
+		panic(fmt.Sprintf("Failed to start the web server - Error: %v", err))
 	}
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
