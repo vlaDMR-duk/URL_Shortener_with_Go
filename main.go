@@ -20,10 +20,28 @@ func main(){
 		})						//gelen isteği okur,paylaşır kod takip eder ve yanıt yazmayı sağlar bunları tek bir arayüzde yapar
 	})
 
-	err := r.Run(":9808")
+	err := r.Run(":9808")//local de çalıştır
 
-	
+
 	if err != nil{
 		panic(fmt.Sprintf("Failed to start the web server - error %v",err))
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
