@@ -1,18 +1,21 @@
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"github.com/vlaDMR-duk/URL---Shortener-with-Go/handler"
 	"github.com/vlaDMR-duk/URL---Shortener-with-Go/store"
 	"github.com/gin-gonic/gin"
 )
 
+// index.html derleme sırasında programın içine gömülür
+//go:embed index.html
+var indexPage []byte
+
 func main() {
 	r := gin.Default()
 	r.GET("/", func(c *gin.Context) {
-		c.JSON(200, gin.H{
-			"message": "Welcome to the URL Shortener API",
-		})
+		c.Data(200, "text/html; charset=utf-8", indexPage)
 	})
 
 	r.POST("/create-short-url", func(c *gin.Context) {

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Kısaltıcı</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 15vh auto 0; padding: 0 16px; color: #222; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; min-width: 0; }
+    input, button { padding: 10px; font-size: 16px; border: 1px solid #888; border-radius: 6px; }
+    button { background: #222; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .5; }
+    #result { margin-top: 20px; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>URL Kısaltıcı</h1>
+  <form id="form">
+    <input id="url" aria-label="Uzun link" placeholder="https://example.com/uzun/link" autocomplete="off" required autofocus>
+    <button id="submit">Kısalt</button>
+  </form>
+  <div id="result" role="status"></div>
+
+  <script>
+    const result = document.getElementById("result");
+    const button = document.getElementById("submit");
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let longUrl = document.getElementById("url").value.trim();
+      if (!longUrl) return;
+      // https:// yazılmadıysa ekle, yoksa yönlendirme çalışmaz
+      if (!/^https?:\/\//i.test(longUrl)) longUrl = "https://" + longUrl;
+
+      button.disabled = true;
+      result.textContent = "";
+      try {
+        const res = await fetch("/create-short-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ long_url: longUrl, user_id: "web" }),
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        const link = document.createElement("a");
+        link.href = link.textContent = data.short_url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        result.append(link);
+      } catch (err) {
+        result.textContent = "Link oluşturulamadı: " + err.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
